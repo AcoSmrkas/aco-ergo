@@ -1,0 +1,39 @@
+# Publishes the content of AcoSmrkas/acosmrkas.github.io as the Pages site of
+# this repo (custom domain aco.ergo), so http://aco.ergo shows the same page
+# without leaving aco.ergo. Runs on push, daily, and from "Run workflow".
+name: Mirror acosmrkas.github.io
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: AcoSmrkas/acosmrkas.github.io
+          path: site
+          persist-credentials: false
+      - run: rm -rf site/.git site/.github
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
